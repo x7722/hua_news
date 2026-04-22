@@ -1,0 +1,92 @@
+spring:
+  application:
+    # Spring Boot 应用名称，仅用于日志和基础标识。
+    name: newsbot-mvp
+  datasource:
+    # MySQL 连接地址，按你的本地数据库实际情况修改。
+    url: jdbc:mysql://localhost:3306/hua_news?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    # 数据库用户名。
+    username: root
+    # 数据库密码。
+    password: root
+  jpa:
+    hibernate:
+      # 只校验表结构，不自动改表。
+      ddl-auto: validate
+    # 关闭 Open Session In View，避免 Web 层长事务。
+    open-in-view: false
+    properties:
+      hibernate:
+        # 打印格式化 SQL，便于开发调试。
+        format_sql: true
+  flyway:
+    # 启用 Flyway 数据库迁移。
+    enabled: true
+  jackson:
+    # 返回 JSON 时忽略空字段，减少无意义输出。
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 暴露最基础的健康检查和应用信息端点。
+        include: health,info
+
+logging:
+  level:
+    # 项目自身日志级别。
+    com.huanew.newsbot: INFO
+
+news:
+  # 每小时整点执行一次新闻任务。
+  schedule: "0 0/5 * * * ?"
+  # 单次推送最多携带多少条事件。
+  max-per-push: 30
+  # 标题相似度阈值。
+  similarity-threshold: 0.8
+  # 聚类时间窗口，单位小时。
+  cluster-window-hours: 6
+  # 去重回看窗口，单位小时。
+  dedup-lookback-hours: 24
+  # 进入推送候选的最低重要性分数。
+  min-importance-to-push: 1
+  # 可信来源名单，单来源事件命中这些来源时可放宽推送条件。
+  trusted-sources:
+    - ithome
+    - 澳大利亚广播公司
+    - xinhua
+  # 新闻源列表，当前先配置 RSS。
+  sources:
+    - name: ithome
+      type: RSS
+      url: https://www.ithome.com/rss/
+      enabled: true
+    - name: 澳大利亚广播公司
+      type: RSS
+      url: https://plink.anyfeeder.com/abc/cn
+      enabled: true
+
+llama:
+  # 本地 llama-server 服务地址。
+  base-url: http://127.0.0.1:8888
+  # 模型名称或模型文件名。
+  model: Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q6_K_P.gguf
+  # OpenAI 兼容接口路径。
+  chat-path: /v1/chat/completions
+  # 采样温度。
+  temperature: 0.1
+  # 最大输出 token 数。
+  max-tokens: 1024
+  # 接口超时秒数。
+  timeout-seconds: 120
+
+push:
+  # 推送渠道类型。
+  type: wecom
+  # 是否启用真实推送。
+  enabled: true
+  # 企业微信群机器人 webhook。
+  webhook-url: https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=2a905d79-e902-4e1c-8075-daaa8e2a64b4
+  # 单条 markdown 消息的安全长度预算。
+  max-markdown-chars: 3500

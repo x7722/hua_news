@@ -1,0 +1,41 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:newsbot;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+news:
+  schedule: "0 0 * * * ?"
+  max-per-push: 5
+  similarity-threshold: 0.8
+  cluster-window-hours: 6
+  dedup-lookback-hours: 24
+  min-importance-to-push: 3
+  trusted-sources:
+    - caixin
+    - reuters
+  sources:
+    - name: caixin
+      type: RSS
+      url: http://localhost:9999/rss
+      enabled: true
+
+llama:
+  base-url: http://localhost:9999
+  model: test-gemma
+  chat-path: /v1/chat/completions
+  temperature: 0.1
+  max-tokens: 512
+  timeout-seconds: 30
+
+push:
+  type: wecom
+  enabled: true
+  webhook-url: http://localhost:9999/wecom
+  max-markdown-chars: 3500
